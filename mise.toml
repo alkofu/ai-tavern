@@ -1,0 +1,28 @@
+[tools]
+# Pin the toolchain and ensure clippy/rustfmt/rust-src are installed
+rust = { version = "stable", components = ["rust-src", "clippy", "rustfmt"] }
+
+# Optional: Project-specific Rust CLI tools (installed via cargo/ubi/github)
+# "cargo:cargo-nextest" = "latest"
+# "cargo:cargo-watch" = "latest"
+# just = "latest"
+
+[env]
+# Useful defaults for local development and testing
+RUST_BACKTRACE = "1"
+RUST_LOG = "debug"
+
+# Automatically add local target debug binaries to PATH when inside the folder
+_.path = ["./target/debug"]
+
+[tasks.check]
+description = "Run formatting, clippy, and tests"
+run = [
+  "cargo fmt --check",
+  "cargo clippy --all-targets -- -D warnings",
+  "cargo test"
+]
+
+[tasks.dev]
+description = "Run the app with backtraces enabled"
+run = "cargo run"
