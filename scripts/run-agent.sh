@@ -7,7 +7,7 @@ readonly OLLAMA_MODEL="${OLLAMA_MODEL:?Set OLLAMA_MODEL in .vscode/tasks.json or
 started_pid=""
 
 cleanup() {
-  if [[ -n "$started_pid" ]]; then
+  if [[ -n $started_pid ]]; then
     kill "$started_pid" 2>/dev/null || true
     wait "$started_pid" 2>/dev/null || true
   fi
@@ -31,7 +31,7 @@ else
   done
 fi
 
-if [[ "$ready" -ne 1 ]]; then
+if [[ $ready -ne 1 ]]; then
   echo "error: Ollama did not respond at $OLLAMA_BASE_URL within 15s" >&2
   exit 1
 fi

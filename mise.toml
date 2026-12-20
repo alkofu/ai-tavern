@@ -7,6 +7,8 @@ gitleaks = "8.30.1"
 lefthook = "latest"
 # Pin the toolchain and ensure clippy/rustfmt/rust-src are installed
 rust = { version = "stable", components = ["rust-src", "clippy", "rustfmt"] }
+shellcheck = "latest"
+shfmt = "latest"
 zizmor = "v1.33.1"
 
 # Optional: Project-specific Rust CLI tools (installed via cargo/ubi/github)
