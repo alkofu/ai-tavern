@@ -1,3 +1,15 @@
+commit-msg:
+  jobs:
+    - name: conventional-commit
+      run: |
+        header="$(head -n 1 {1})"
+        pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._-]+\))?!?: .+'
+        if ! printf '%s\n' "${header}" | grep -Eq "${pattern}"; then
+          echo "Invalid commit header: ${header}" >&2
+          echo "Expected: <type>(<optional-scope>): <description>" >&2
+          exit 1
+        fi
+
 pre-commit:
   parallel: true
   jobs:
@@ -22,6 +34,21 @@ pre-commit:
         - "Cargo.toml"
         - "Cargo.lock"
       run: cargo machete
+
+    - name: gitleaks
+      run: gitleaks git --staged --redact --no-banner
+
+    - name: actionlint
+      glob:
+        - ".github/workflows/*.yml"
+        - ".github/workflows/*.yaml"
+      run: actionlint {staged_files}
+
+    - name: zizmor
+      glob:
+        - ".github/workflows/*.yml"
+        - ".github/workflows/*.yaml"
+      run: zizmor --no-progress {staged_files}
 
 pre-push:
   parallel: true
