@@ -1,0 +1,36 @@
+name: PR checks
+
+on:
+  pull_request:
+    branches:
+      - main
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  pr-checks:
+    name: PR checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
+
+      - name: Format code
+        run: cargo +stable fmt --all -- --check
+
+      - name: Lint code
+        run: cargo +stable clippy --locked --all-targets --all-features -- -D warnings
+
+      - name: Build code
+        run: cargo +stable build --locked --all-targets --all-features
