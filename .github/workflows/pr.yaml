@@ -48,7 +48,7 @@ jobs:
           echo "${HOME}/.local/bin" >> "${GITHUB_PATH}"
 
       - name: Install locked dependency tools
-        run: mise install --locked rust cargo-deny cargo:cargo-machete gitleaks actionlint zizmor
+        run: mise install --locked rust cargo-deny cargo:cargo-machete gitleaks actionlint zizmor shellcheck shfmt
 
       - name: Run cargo-deny
         run: mise exec -- cargo deny check
@@ -64,3 +64,19 @@ jobs:
 
       - name: Audit GitHub workflows
         run: mise exec -- zizmor --no-progress .github/workflows
+
+      - name: Check shell script formatting
+        run: mise exec -- shfmt -d -i 2 -ci -s .
+
+      - name: Lint shell scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          scripts=()
+          while IFS= read -r -d '' file; do
+            scripts+=("$file")
+          done < <(git ls-files -z '*.sh')
+
+          if ((${#scripts[@]} > 0)); then
+            mise exec -- shellcheck "${scripts[@]}"
+          fi

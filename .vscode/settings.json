@@ -7,9 +7,14 @@
   "cSpell.words": [
     "clippy",
     "lefthook",
+    "mapfile",
     "MSVC",
     "OLLAMA",
+    "pipefail",
     "rustc",
-    "rustup"
+    "rustup",
+    "shellcheck",
+    "shfmt",
+    "zizmor"
   ]
 }
