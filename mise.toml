@@ -1,4 +1,6 @@
 [tools]
+cargo-deny = "0.22.3"
+"cargo:cargo-machete" = "0.10.1"
 # Pre-commit hooks for the projects
 lefthook = "latest"
 # Pin the toolchain and ensure clippy/rustfmt/rust-src are installed
