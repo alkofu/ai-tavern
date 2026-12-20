@@ -1,0 +1,19 @@
+* text=auto eol=lf
+
+# Rust source and manifests (matches rust-lang/rust conventions)
+[attr]rust text eol=lf whitespace=tab-in-indent,trailing-space,tabwidth=4
+*.rs rust diff=rust
+*.toml text eol=lf
+
+# Shell and Docker files
+*.sh text eol=lf
+Dockerfile* text eol=lf
+
+# Collapse Cargo.lock in PR diffs (switch to =false if you prefer it expanded)
+Cargo.lock linguist-generated=true
+
+# Keep git archive tarballs clean
+.github/ export-ignore
+.vscode/ export-ignore
+.gitattributes export-ignore
+.gitignore export-ignore
