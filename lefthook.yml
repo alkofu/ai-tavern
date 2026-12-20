@@ -14,3 +14,21 @@ pre-commit:
         - "Cargo.toml"
         - "Cargo.lock"
       run: cargo clippy --all-targets -- -D warnings
+
+    - name: cargo-machete
+      glob:
+        - "*.rs"
+        - "**/*.rs"
+        - "Cargo.toml"
+        - "Cargo.lock"
+      run: cargo machete
+
+pre-push:
+  parallel: true
+  jobs:
+    - name: cargo-deny
+      glob:
+        - "Cargo.toml"
+        - "Cargo.lock"
+        - "deny.toml"
+      run: cargo deny check
