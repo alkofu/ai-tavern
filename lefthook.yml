@@ -1,0 +1,16 @@
+pre-commit:
+  parallel: true
+  jobs:
+    - name: rust-fmt
+      glob:
+        - "*.rs"
+        - "**/*.rs"
+      run: cargo fmt --all -- --check
+
+    - name: rust-clippy
+      glob:
+        - "*.rs"
+        - "**/*.rs"
+        - "Cargo.toml"
+        - "Cargo.lock"
+      run: cargo clippy --all-targets -- -D warnings
