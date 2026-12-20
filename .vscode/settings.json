@@ -8,6 +8,7 @@
     "clippy",
     "lefthook",
     "MSVC",
+    "OLLAMA",
     "rustc",
     "rustup"
   ]
