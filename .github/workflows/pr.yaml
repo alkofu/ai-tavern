@@ -24,6 +24,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install Rust toolchain
         run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
@@ -46,10 +48,19 @@ jobs:
           echo "${HOME}/.local/bin" >> "${GITHUB_PATH}"
 
       - name: Install locked dependency tools
-        run: mise install --locked rust cargo-deny cargo:cargo-machete
+        run: mise install --locked rust cargo-deny cargo:cargo-machete gitleaks actionlint zizmor
 
       - name: Run cargo-deny
         run: mise exec -- cargo deny check
 
       - name: Check unused dependencies
         run: mise exec -- cargo machete
+
+      - name: Scan for secrets
+        run: mise exec -- gitleaks git --redact --no-banner
+
+      - name: Lint GitHub workflows
+        run: mise exec -- actionlint
+
+      - name: Audit GitHub workflows
+        run: mise exec -- zizmor --no-progress .github/workflows
