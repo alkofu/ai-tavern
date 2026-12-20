@@ -1,0 +1,55 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "ollama: serve",
+            "type": "shell",
+            "command": "curl -sf http://127.0.0.1:11434 >/dev/null || exec ollama serve",
+            "options": {
+                "env": {
+                    "OLLAMA_CONTEXT_LENGTH": "16384",
+                    "OLLAMA_FLASH_ATTENTION": "1",
+                    "OLLAMA_KV_CACHE_TYPE": "q8_0",
+                    "OLLAMA_KEEP_ALIVE": "30m"
+                }
+            },
+            "isBackground": true,
+            "presentation": {
+                "reveal": "silent",
+                "panel": "dedicated"
+            },
+            "problemMatcher": {
+                "pattern": {
+                    "regexp": "^$"
+                },
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": ".*",
+                    "endsPattern": "Listening on"
+                }
+            }
+        },
+        {
+            "label": "agent: run",
+            "type": "shell",
+            "command": "${workspaceFolder}/scripts/run-agent.sh",
+            "dependsOn": "ollama: serve",
+            "options": {
+                "env": {
+                    "OLLAMA_MODEL": "qwen3.5:9b-16k"
+                }
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "focus": true,
+                "clear": true
+            },
+            "problemMatcher": []
+        }
+    ]
+}
