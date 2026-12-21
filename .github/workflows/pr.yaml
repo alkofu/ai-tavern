@@ -37,7 +37,7 @@ jobs:
         run: cargo +stable clippy --locked --all-targets --all-features -- -D warnings
 
       - name: Build code
-        run: cargo +stable build --locked --all-targets --all-features
+        run: cargo +stable test --locked
 
       - name: Install mise
         run: |
