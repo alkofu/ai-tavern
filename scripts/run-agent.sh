@@ -49,4 +49,4 @@ curl -sf "${OLLAMA_BASE_URL}/api/generate" \
 
 echo "Ollama ready: ${OLLAMA_MODEL}"
 
-cargo run -- "$@"
+cargo run -- --ollama-base-url "$OLLAMA_BASE_URL" --ollama-model "$OLLAMA_MODEL" "$@"
