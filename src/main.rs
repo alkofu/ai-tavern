@@ -4,10 +4,34 @@ mod args;
 use agent::Agent;
 use args::Cli;
 use clap::Parser;
+use std::error::Error;
 use std::io::{self, Write};
 
+fn print_error_chain(err: &(dyn Error + 'static)) {
+    eprintln!("error: {err}");
+    let mut source = err.source();
+    while let Some(cause) = source {
+        eprintln!("  caused by: {cause}");
+        source = cause.source();
+    }
+    eprintln!();
+}
+
+async fn ask_and_print(agent: &mut Agent, prompt: &str) -> Result<(), Box<dyn Error>> {
+    let mut stdout = io::stdout();
+    agent
+        .ask(prompt, |token| {
+            write!(stdout, "{token}")?;
+            stdout.flush()
+        })
+        .await?;
+    writeln!(stdout)?;
+    writeln!(stdout)?;
+    Ok(())
+}
+
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), Box<dyn Error>> {
     let cli = Cli::parse();
     let mut agent = Agent::new(&cli)?;
 
@@ -34,17 +58,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             break;
         }
 
-        match agent.ask(prompt).await {
-            Ok(reply) => println!("{reply}\n"),
-            Err(err) => {
-                eprintln!("error: {err}");
-                let mut source = err.source();
-                while let Some(cause) = source {
-                    eprintln!("  caused by: {cause}");
-                    source = cause.source();
-                }
-                eprintln!();
-            }
+        if let Err(err) = ask_and_print(&mut agent, prompt).await {
+            println!();
+            print_error_chain(err.as_ref());
         }
     }
 
