@@ -8,6 +8,7 @@ publish = false
 clap = { version = "4.6.10", features = ["derive", "env"] }
 reqwest = { version = "0.13.5", features = ["json", "stream"] }
 serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
 tokio = { version = "1.54.2", default-features = false, features = ["rt-multi-thread", "macros", "sync", "signal", "time", "process"] }
 
 [lints.rust]
