@@ -36,7 +36,8 @@
             "dependsOn": "ollama: serve",
             "options": {
                 "env": {
-                    "OLLAMA_MODEL": "qwen3.5:9b-16k"
+                    "OLLAMA_BASE_URL": "http://127.0.0.1:11434",
+                    "OLLAMA_DEFAULT_MODEL": "qwen3.5:9b-16k"
                 }
             },
             "group": {

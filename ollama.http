@@ -1,0 +1,18 @@
+# ollama ps
+GET http://127.0.0.1:11434/api/ps 
+
+###
+
+# ollama list
+GET http://127.0.0.1:11434/api/tags
+
+###
+
+# ollama generate
+POST http://127.0.0.1:11434/api/generate
+content-type: application/json"
+
+{
+  "model": "qwen2.5-coder:7b-32k",
+  "prompt": "Hello, world!"
+}
