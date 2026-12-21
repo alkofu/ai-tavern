@@ -71,3 +71,10 @@ pre-push:
         - "Cargo.lock"
         - "deny.toml"
       run: cargo deny check
+    - name: cargo-test
+      glob:
+        - "*.rs"
+        - "**/*.rs"
+        - "Cargo.toml"
+        - "Cargo.lock"
+      run: cargo test
