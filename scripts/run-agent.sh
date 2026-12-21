@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-readonly OLLAMA_BASE_URL="http://127.0.0.1:11434"
-readonly OLLAMA_MODEL="${OLLAMA_MODEL:?Set OLLAMA_MODEL in .vscode/tasks.json or the environment}"
+readonly OLLAMA_BASE_URL="${OLLAMA_BASE_URL:?Set OLLAMA_BASE_URL in .vscode/tasks.json or the environment}"
+readonly OLLAMA_DEFAULT_MODEL="${OLLAMA_DEFAULT_MODEL:?Set OLLAMA_DEFAULT_MODEL in .vscode/tasks.json or the environment}"
 
 started_pid=""
 
@@ -36,16 +36,23 @@ if [[ $ready -ne 1 ]]; then
   exit 1
 fi
 
-if command -v jq >/dev/null 2>&1; then
-  if ! printf '%s\n' "$tags_json" | jq -e --arg m "$OLLAMA_MODEL" 'any(.models[]; .name == $m)' >/dev/null; then
-    echo "error: model '${OLLAMA_MODEL}' is not installed (run: ollama pull ${OLLAMA_MODEL})" >&2
+OLLAMA_MODEL=$(curl -sf "$OLLAMA_BASE_URL/api/ps" | jq -r '.models[0].name // empty')
+
+if [[ -z $OLLAMA_MODEL ]]; then
+  if ! printf '%s\n' "$tags_json" | jq -e --arg m "$OLLAMA_DEFAULT_MODEL" 'any(.models[]; .name == $m)' >/dev/null; then
+    echo "error: model '${OLLAMA_DEFAULT_MODEL}' is not installed (run: ollama pull ${OLLAMA_DEFAULT_MODEL})" >&2
     exit 1
   fi
+  echo "warning: no model is currently running, using default model '${OLLAMA_DEFAULT_MODEL}'" >&2
+  OLLAMA_MODEL="$OLLAMA_DEFAULT_MODEL"
 fi
+
+payload=$(jq -nc --arg model "$OLLAMA_MODEL" --arg keep_alive "$OLLAMA_KEEP_ALIVE" \
+  '{model: $model, keep_alive: $keep_alive}')
 
 curl -sf "${OLLAMA_BASE_URL}/api/generate" \
   -H "Content-Type: application/json" \
-  -d "{\"model\":\"${OLLAMA_MODEL}\",\"keep_alive\":\"${OLLAMA_KEEP_ALIVE}\"}" >/dev/null
+  -d "$payload" >/dev/null
 
 echo "Ollama ready: ${OLLAMA_MODEL}"
 
