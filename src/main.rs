@@ -1,8 +1,5 @@
-mod agent;
-mod args;
-
-use agent::Agent;
-use args::Cli;
+use ai_tavern::agent::Agent;
+use ai_tavern::args::Cli;
 use clap::Parser;
 use std::error::Error;
 use std::io::{self, Write};
