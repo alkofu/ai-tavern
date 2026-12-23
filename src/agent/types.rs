@@ -26,6 +26,16 @@ pub struct Message {
 
 impl Message {
     #[must_use]
+    pub fn system(content: &str) -> Self {
+        Self {
+            role: "system".to_string(),
+            content: content.to_string(),
+            tool_calls: None,
+            tool_name: None,
+        }
+    }
+
+    #[must_use]
     pub fn user(content: &str) -> Self {
         Self {
             role: "user".to_string(),
