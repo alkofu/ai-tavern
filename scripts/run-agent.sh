@@ -3,6 +3,7 @@ set -euo pipefail
 
 readonly OLLAMA_BASE_URL="${OLLAMA_BASE_URL:?Set OLLAMA_BASE_URL in .vscode/tasks.json or the environment}"
 readonly OLLAMA_DEFAULT_MODEL="${OLLAMA_DEFAULT_MODEL:?Set OLLAMA_DEFAULT_MODEL in .vscode/tasks.json or the environment}"
+readonly OLLAMA_KEEP_ALIVE="${OLLAMA_KEEP_ALIVE:?Set OLLAMA_KEEP_ALIVE in .vscode/tasks.json or the environment}"
 
 started_pid=""
 
