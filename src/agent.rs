@@ -1,7 +1,10 @@
+mod prompt;
+pub mod skills;
 mod stream;
 pub mod tools;
 pub mod types;
 
+use crate::agent::prompt::build_system_prompt;
 use crate::agent::stream::read_chat_stream;
 use crate::agent::tools::{execute_tool_calls, get_tools_schema};
 use crate::agent::types::{ChatRequest, Message};
@@ -32,12 +35,13 @@ impl Agent {
     pub fn new(cli: &Cli) -> Result<Self, Box<dyn Error>> {
         let client = Client::builder().timeout(REQUEST_TIMEOUT).build()?;
         let url = format!("{}/api/chat", cli.ollama_base_url.trim_end_matches('/'));
+        let system_prompt = build_system_prompt();
 
         Ok(Self {
             client,
             url,
             model: cli.ollama_model.clone(),
-            messages: Vec::new(),
+            messages: vec![Message::system(&system_prompt)],
         })
     }
 
