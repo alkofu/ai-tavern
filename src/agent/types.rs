@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::agent::tools::ToolCall;
+use crate::agent::tools::{ToolCall, ToolOutcome};
 
 #[derive(Serialize)]
 pub struct ChatRequest<'a> {
@@ -56,10 +56,10 @@ impl Message {
     }
 
     #[must_use]
-    pub fn tool(tool_name: &str, content: String) -> Self {
+    pub fn tool(tool_name: &str, tool_outcome: ToolOutcome) -> Self {
         Self {
             role: "tool".to_string(),
-            content,
+            content: tool_outcome.into_tool_content(),
             tool_calls: None,
             tool_name: Some(tool_name.to_string()),
         }
