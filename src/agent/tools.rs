@@ -39,6 +39,12 @@ pub enum ToolOutcome {
     },
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ToolEvent {
+    pub name: String,
+    pub args: Value,
+}
+
 impl ToolOutcome {
     #[must_use]
     pub fn into_tool_content(self) -> String {

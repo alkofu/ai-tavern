@@ -6,7 +6,7 @@ pub mod types;
 
 use crate::agent::prompt::build_system_prompt;
 use crate::agent::stream::read_chat_stream;
-use crate::agent::tools::{execute_tool_calls, get_tools_schema};
+use crate::agent::tools::{ToolEvent, execute_tool_calls, get_tools_schema};
 use crate::agent::types::{ChatRequest, Message};
 use crate::args::Cli;
 use reqwest::Client;
@@ -17,6 +17,14 @@ use std::time::Duration;
 
 const MAX_TOOL_ROUNDS: usize = 5;
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(300);
+
+/// Result of a single agent turn, including recorded tool invocations and model step count.
+#[derive(Debug, Clone)]
+pub struct TurnTrace {
+    pub reply: String,
+    pub tool_calls: Vec<ToolEvent>,
+    pub steps: usize,
+}
 
 /// Stateful chat client for Ollama's `/api/chat` endpoint.
 pub struct Agent {
@@ -50,7 +58,25 @@ impl Agent {
     /// # Errors
     ///
     /// Returns an error if a request to the Ollama API fails or if the response cannot be parsed.
-    pub async fn ask<F>(&mut self, prompt: &str, mut on_token: F) -> Result<String, Box<dyn Error>>
+    pub async fn ask<F>(&mut self, prompt: &str, on_token: F) -> Result<String, Box<dyn Error>>
+    where
+        F: FnMut(&str) -> io::Result<()>,
+    {
+        self.ask_with_trace(prompt, on_token)
+            .await
+            .map(|trace| trace.reply)
+    }
+
+    /// Appends `prompt`, executes any requested tools, invokes `on_token`, and returns the turn trace.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if a request to the Ollama API fails or if the response cannot be parsed.
+    pub async fn ask_with_trace<F>(
+        &mut self,
+        prompt: &str,
+        mut on_token: F,
+    ) -> Result<TurnTrace, Box<dyn Error>>
     where
         F: FnMut(&str) -> io::Result<()>,
     {
@@ -69,19 +95,30 @@ impl Agent {
         &mut self,
         tools: &[Value],
         on_token: &mut F,
-    ) -> Result<String, Box<dyn Error>>
+    ) -> Result<TurnTrace, Box<dyn Error>>
     where
         F: FnMut(&str) -> io::Result<()>,
     {
-        for _ in 0..MAX_TOOL_ROUNDS {
+        let mut recorded_calls = Vec::new();
+
+        for step in 1..=MAX_TOOL_ROUNDS {
             let assistant_msg = self.stream_turn(tools, on_token).await?;
             let tool_calls = assistant_msg.tool_calls.as_deref().unwrap_or_default();
 
             if tool_calls.is_empty() {
                 let reply = assistant_msg.content.clone();
                 self.messages.push(assistant_msg);
-                return Ok(reply);
+                return Ok(TurnTrace {
+                    reply,
+                    tool_calls: recorded_calls,
+                    steps: step,
+                });
             }
+
+            recorded_calls.extend(tool_calls.iter().map(|call| ToolEvent {
+                name: call.function.name.clone(),
+                args: call.function.arguments.clone(),
+            }));
 
             let tool_messages = execute_tool_calls(tool_calls);
             self.messages.push(assistant_msg);

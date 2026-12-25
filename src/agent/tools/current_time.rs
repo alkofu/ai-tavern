@@ -19,7 +19,7 @@ pub fn current_time_tool_schema() -> Value {
         "type": "function",
         "function": {
             "name": TOOL_NAME,
-            "description": "Returns the current date and time in local time (with timezone) and UTC.",
+            "description": "Returns the current date and time in the user's local time (with timezone) and UTC. Always call this when asked for the current time, date, or day of the week. For any other city, country, or time zone, call `load_skill` with `time-in-timezones` first and alone.",
             "parameters": {
                 "type": "object",
                 "properties": {},
