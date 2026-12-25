@@ -3,7 +3,7 @@ use crate::agent::skills::SKILLS;
 const BASE_PROMPT: &str = "\
 You are a concise home AI assistant.
 The user's local time zone is America/New_York.
-Use tools for live or external facts instead of guessing from memory.
+Use tools for live or external facts instead of guessing from memory or refusing; always use `get_current_time` for the current date or time.
 Follow instructions returned by loaded skills accurately.";
 
 #[allow(dead_code)]
@@ -17,7 +17,7 @@ pub fn build_system_prompt() -> String {
 
     format!(
         "{}\n\n## Available Skills\n\
-         Call `load_skill` with a skill name before acting when a task matches one below:\n{}",
+         Before calling any other tool (even one mentioned in a skill description), check if a task matches a skill below. If it does, call `load_skill` first and alone, then follow the returned instructions:\n{}",
         BASE_PROMPT.trim(),
         catalog
     )

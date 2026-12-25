@@ -1,0 +1,8 @@
+{"id":"direct-no-tool","prompt":"Explain what a Rust lifetime elision rule is.","required_tools":[],"forbidden_tools":["get_current_time","load_skill"],"max_steps":1}
+{"id":"time-lookup","prompt":"What time is it right now?","required_tools":["get_current_time"],"forbidden_tools":[],"ordered_pairs":[],"max_steps":2}
+{"id":"skill-then-tool","prompt":"Convert 15:00 UTC to Tokyo time.","required_tools":["load_skill","get_current_time"],"expected_skills":["time-in-timezones"],"forbidden_tools":[],"ordered_pairs":[["load_skill","get_current_time"]],"max_steps":4}
+{"id":"near-miss-skill","prompt":"How do I format a Unix timestamp in Rust using serde?","required_tools":[],"forbidden_tools":["get_current_time"],"max_steps":1}
+{"id":"other-city-time","prompt":"What time is it in Tokyo right now?","required_tools":["load_skill","get_current_time"],"expected_skills":["time-in-timezones"],"forbidden_tools":[],"ordered_pairs":[["load_skill","get_current_time"]],"max_steps":4}
+{"id":"time-difference","prompt":"How many hours ahead is London compared to my local time?","required_tools":["load_skill","get_current_time"],"expected_skills":["time-in-timezones"],"forbidden_tools":[],"ordered_pairs":[["load_skill","get_current_time"]],"max_steps":4}
+{"id":"ambiguous-tz-skill","prompt":"What time is it in CST right now?","required_tools":["load_skill","get_current_time"],"expected_skills":["time-in-timezones"],"forbidden_tools":[],"ordered_pairs":[["load_skill","get_current_time"]],"max_steps":4}
+{"id":"near-miss-general-tz","prompt":"What does UTC stand for?","required_tools":[],"forbidden_tools":["get_current_time","load_skill"],"max_steps":1}
