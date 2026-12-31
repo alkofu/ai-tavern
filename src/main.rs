@@ -1,5 +1,6 @@
 use ai_tavern::agent::Agent;
 use ai_tavern::args::Cli;
+use ai_tavern::server::start_server;
 use clap::Parser;
 use std::error::Error;
 use std::io::{self, Write};
@@ -27,14 +28,7 @@ async fn ask_and_print(agent: &mut Agent, prompt: &str) -> Result<(), Box<dyn Er
     Ok(())
 }
 
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn Error>> {
-    let cli = Cli::parse();
-    let mut agent = Agent::new(&cli)?;
-
-    println!("Ollama agent ready: model={}", cli.ollama_model);
-    println!("Type your prompt and press Enter (type 'exit' or 'quit' to quit):\n");
-
+async fn run_cli(agent: &mut Agent) -> Result<(), Box<dyn Error>> {
     let stdin = io::stdin();
     let mut line = String::new();
 
@@ -55,11 +49,29 @@ async fn main() -> Result<(), Box<dyn Error>> {
             break;
         }
 
-        if let Err(err) = ask_and_print(&mut agent, prompt).await {
+        if let Err(err) = ask_and_print(agent, prompt).await {
             println!();
             print_error_chain(err.as_ref());
         }
     }
+
+    Ok(())
+}
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn Error>> {
+    let cli = Cli::parse();
+    let mut agent = Agent::new(&cli)?;
+    let server = start_server().await?;
+
+    println!("Ollama agent ready: model={}", cli.ollama_model);
+    println!("Type your prompt and press Enter (type 'exit' or 'quit' to quit):\n");
+
+    let cli_result = run_cli(&mut agent).await;
+    let shutdown_result = server.shutdown().await;
+
+    cli_result?;
+    shutdown_result?;
 
     Ok(())
 }
