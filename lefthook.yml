@@ -33,19 +33,15 @@ pre-commit:
           - name: machete
             run: cargo machete
 
-    # Enable when apps/web/ is scaffolded with React + Vite+ + TanStack Start + Nitro:
-    # - name: web
-    #   root: "apps/web/"
-    #   glob:
-    #     - "*.{ts,tsx,js,jsx,json,css}"
-    #     - "**/*.{ts,tsx,js,jsx,json,css}"
-    #   group:
-    #     parallel: true
-    #     jobs:
-    #       - name: typecheck
-    #         run: pnpm exec tsc --noEmit
-    #       - name: lint
-    #         run: pnpm lint
+    - name: web
+      root: "apps/web/"
+      glob:
+        - "*.{ts,tsx,js,jsx,mjs,cjs,json,css}"
+        - "**/*.{ts,tsx,js,jsx,mjs,cjs,json,css}"
+        - "package.json"
+        - "pnpm-lock.yaml"
+        - "pnpm-workspace.yaml"
+      run: pnpm exec vp check
 
     - name: workflows
       glob:
@@ -104,3 +100,12 @@ pre-push:
         - "Cargo.toml"
         - "Cargo.lock"
       run: cargo test
+    - name: web-test
+      root: "apps/web/"
+      glob:
+        - "*.{ts,tsx,js,jsx,mjs,cjs}"
+        - "**/*.{ts,tsx,js,jsx,mjs,cjs}"
+        - "package.json"
+        - "pnpm-lock.yaml"
+        - "pnpm-workspace.yaml"
+      run: pnpm exec vp test run
