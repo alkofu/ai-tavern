@@ -32,15 +32,15 @@ jobs:
         run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
 
       - name: Format code
-        working-directory: backend
+        working-directory: apps/agent
         run: cargo +stable fmt --all -- --check
 
       - name: Lint code
-        working-directory: backend
+        working-directory: apps/agent
         run: cargo +stable clippy --locked --all-targets --all-features -- -D warnings
 
       - name: Run tests
-        working-directory: backend
+        working-directory: apps/agent
         run: cargo +stable test --locked
 
       - name: Install mise
@@ -55,11 +55,11 @@ jobs:
         run: mise install --locked rust cargo-deny cargo:cargo-machete gitleaks actionlint zizmor shellcheck shfmt tombi
 
       - name: Run cargo-deny
-        working-directory: backend
+        working-directory: apps/agent
         run: mise exec -- cargo deny check
 
       - name: Check unused dependencies
-        working-directory: backend
+        working-directory: apps/agent
         run: mise exec -- cargo machete
 
       - name: Collect changed files

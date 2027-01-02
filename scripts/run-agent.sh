@@ -57,4 +57,4 @@ curl -sf "${OLLAMA_BASE_URL}/api/generate" \
 
 echo "Ollama ready: ${OLLAMA_MODEL}"
 
-cargo run --manifest-path backend/Cargo.toml -- --ollama-base-url "$OLLAMA_BASE_URL" --ollama-model "$OLLAMA_MODEL" "$@"
+cargo run --manifest-path apps/agent/Cargo.toml -- --ollama-base-url "$OLLAMA_BASE_URL" --ollama-model "$OLLAMA_MODEL" "$@"
