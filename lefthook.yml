@@ -14,7 +14,7 @@ pre-commit:
   parallel: true
   jobs:
     - name: rust
-      root: "backend/"
+      root: "apps/agent/"
       glob:
         - "*.rs"
         - "**/*.rs"
@@ -33,9 +33,9 @@ pre-commit:
           - name: machete
             run: cargo machete
 
-    # Enable when web/ is scaffolded with TanStack Router + Vite + pnpm:
+    # Enable when apps/web/ is scaffolded with React + Vite+ + TanStack Start + Nitro:
     # - name: web
-    #   root: "web/"
+    #   root: "apps/web/"
     #   glob:
     #     - "*.{ts,tsx,js,jsx,json,css}"
     #     - "**/*.{ts,tsx,js,jsx,json,css}"
@@ -90,14 +90,14 @@ pre-push:
   parallel: true
   jobs:
     - name: cargo-deny
-      root: "backend/"
+      root: "apps/agent/"
       glob:
         - "Cargo.toml"
         - "Cargo.lock"
         - "deny.toml"
       run: cargo deny check
     - name: cargo-test
-      root: "backend/"
+      root: "apps/agent/"
       glob:
         - "*.rs"
         - "**/*.rs"

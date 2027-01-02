@@ -26,12 +26,14 @@ rustc-ice-*.txt
 # MacOS
 .DS_Store
 
-# Frontend / Node (web/)
+# Frontend / Node (apps/web/)
 node_modules/
 .pnpm-store/
-web/dist/
-web/.tanstack/
-web/.vite/
-web/*.tsbuildinfo
-web/.env.local
-web/.env.*.local
+apps/web/dist/
+apps/web/.output/
+apps/web/.nitro/
+apps/web/.tanstack/
+apps/web/.vite/
+apps/web/*.tsbuildinfo
+apps/web/.env.local
+apps/web/.env.*.local

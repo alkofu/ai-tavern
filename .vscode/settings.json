@@ -1,5 +1,5 @@
 {
-  "rust-analyzer.linkedProjects": ["backend/Cargo.toml"],
+  "rust-analyzer.linkedProjects": ["apps/agent/Cargo.toml"],
   "rust-analyzer.check.command": "clippy",
   "[rust]": {
     "editor.defaultFormatter": "rust-lang.rust-analyzer",
