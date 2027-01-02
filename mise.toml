@@ -14,6 +14,10 @@ gitleaks = "latest"
 # Manage Git hooks for the project (e.g., pre-commit, pre-push)
 lefthook = "latest"
 
+# Node.js runtime and package manager for the frontend web app (web/)
+node = "lts"
+pnpm = "latest"
+
 # Track the stable Rust toolchain and install rust-src, clippy, and rustfmt
 rust = { version = "stable", components = ["rust-src", "clippy", "rustfmt"] }
 
@@ -39,13 +43,21 @@ zizmor = "latest"
 RUST_BACKTRACE = "1"
 RUST_LOG = "debug"
 
-# Automatically add local target debug binaries to PATH when inside the folder
-_.path = ["./target/debug"]
+# Automatically add local backend target debug binaries to PATH when inside the folder
+_.path = ["./backend/target/debug"]
 
 [tasks.check]
-description = "Run formatting, clippy, and tests"
-run = ["cargo fmt --check", "cargo clippy --all-targets -- -D warnings", "cargo test"]
+description = "Run backend formatting, clippy, and tests"
+run = [
+  "cargo fmt --manifest-path backend/Cargo.toml --all -- --check",
+  "cargo clippy --manifest-path backend/Cargo.toml --all-targets -- -D warnings",
+  "cargo test --manifest-path backend/Cargo.toml",
+]
 
 [tasks.dev]
-description = "Run the app with backtraces enabled"
-run = "cargo run"
+description = "Run the backend (HTTP server + CLI) with backtraces enabled"
+run = "cargo run --manifest-path backend/Cargo.toml"
+
+[tasks."dev:server"]
+description = "Run the backend HTTP server only (without CLI)"
+run = "cargo run --manifest-path backend/Cargo.toml -- --serve-only"
