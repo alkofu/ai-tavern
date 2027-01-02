@@ -14,6 +14,7 @@ pre-commit:
   parallel: true
   jobs:
     - name: rust
+      root: "backend/"
       glob:
         - "*.rs"
         - "**/*.rs"
@@ -31,6 +32,20 @@ pre-commit:
             run: cargo clippy --all-targets -- -D warnings
           - name: machete
             run: cargo machete
+
+    # Enable when web/ is scaffolded with TanStack Router + Vite + pnpm:
+    # - name: web
+    #   root: "web/"
+    #   glob:
+    #     - "*.{ts,tsx,js,jsx,json,css}"
+    #     - "**/*.{ts,tsx,js,jsx,json,css}"
+    #   group:
+    #     parallel: true
+    #     jobs:
+    #       - name: typecheck
+    #         run: pnpm exec tsc --noEmit
+    #       - name: lint
+    #         run: pnpm lint
 
     - name: workflows
       glob:
@@ -75,12 +90,14 @@ pre-push:
   parallel: true
   jobs:
     - name: cargo-deny
+      root: "backend/"
       glob:
         - "Cargo.toml"
         - "Cargo.lock"
         - "deny.toml"
       run: cargo deny check
     - name: cargo-test
+      root: "backend/"
       glob:
         - "*.rs"
         - "**/*.rs"

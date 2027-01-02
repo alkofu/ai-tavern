@@ -11,6 +11,10 @@ pub struct Cli {
     /// Model name to send requests to
     #[arg(long, env = "OLLAMA_MODEL", value_parser = parse_non_empty)]
     pub ollama_model: String,
+
+    /// Run only the HTTP server without starting the interactive CLI loop
+    #[arg(long, default_value_t = false)]
+    pub serve_only: bool,
 }
 
 fn parse_non_empty(raw: &str) -> Result<String, String> {

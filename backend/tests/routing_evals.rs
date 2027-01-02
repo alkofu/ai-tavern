@@ -184,6 +184,7 @@ fn eval_cli() -> Cli {
     Cli {
         ollama_base_url: ollama_base_url.trim().to_string(),
         ollama_model: ollama_model.trim().to_string(),
+        serve_only: false,
     }
 }
 
@@ -348,6 +349,7 @@ async fn agent_trace_records_direct_reply() {
     let cli = Cli {
         ollama_base_url: base_url,
         ollama_model: "mock-model".to_string(),
+        serve_only: false,
     };
 
     let trace = run_agent_once(&cli, &case.prompt).await;
@@ -411,6 +413,7 @@ async fn agent_trace_records_skill_then_tool_and_injects_tool_outputs() {
     let cli = Cli {
         ollama_base_url: base_url,
         ollama_model: "mock-model".to_string(),
+        serve_only: false,
     };
 
     let trace = run_agent_once(&cli, &case.prompt).await;

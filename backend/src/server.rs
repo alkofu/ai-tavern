@@ -113,6 +113,7 @@ mod tests {
         let cli = Cli {
             ollama_base_url,
             ollama_model: "mock-model".to_string(),
+            serve_only: false,
         };
         Agent::new(&cli).expect("create test agent")
     }
