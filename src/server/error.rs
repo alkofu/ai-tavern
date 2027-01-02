@@ -6,6 +6,7 @@ use reqwest::StatusCode;
 
 pub enum ApiError {
     EmptyMessage,
+    EmptyPrompt,
 }
 
 impl IntoResponse for ApiError {
@@ -14,6 +15,11 @@ impl IntoResponse for ApiError {
             Self::EmptyMessage => (
                 StatusCode::BAD_REQUEST,
                 Json(serde_json::json!({ "error": "message must not be empty" })),
+            )
+                .into_response(),
+            Self::EmptyPrompt => (
+                StatusCode::BAD_REQUEST,
+                Json(serde_json::json!({ "error": "prompt must not be empty" })),
             )
                 .into_response(),
         }

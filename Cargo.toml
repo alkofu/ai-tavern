@@ -7,6 +7,7 @@ publish = false
 [dependencies]
 axum = "0.8.9"
 clap = { version = "4.6.10", features = ["derive", "env"] }
+futures-core = "0.3.34"
 jiff = "1.2.0"
 reqwest = { version = "0.13.6", features = ["json", "stream"] }
 serde = { version = "1.0.230", features = ["derive"] }
