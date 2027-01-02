@@ -11,15 +11,15 @@ jiff = "1.2.0"
 reqwest = { version = "0.13.6", features = ["json", "stream"] }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.158"
-tokio = { version = "1.55.1", default-features = false, features = ["rt-multi-thread", "macros", "sync", "signal", "time", "process", "net"] }
+tokio = { version = "1.55.1", default-features = false, features = ["macros", "net", "process", "rt-multi-thread", "signal", "sync", "time"] }
 tokio-util = "0.7.20"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+expect_used = "warn"
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "warn"
 
 [lints.rust]
 unsafe_code = "forbid"
 # Keep missing_docs = "warn" if this crate exposes a public library API
-
-[lints.clippy]
-all = { level = "warn", priority = -1 }
-pedantic = { level = "warn", priority = -1 }
-unwrap_used = "warn"
-expect_used = "warn"

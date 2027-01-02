@@ -23,6 +23,9 @@ shellcheck = "latest"
 # Format shell scripts
 shfmt = "latest"
 
+# Format TOML files
+tombi = "latest"
+
 # Audit and fix security issues in GitHub Actions and other CI/CD configs
 zizmor = "latest"
 
@@ -41,11 +44,7 @@ _.path = ["./target/debug"]
 
 [tasks.check]
 description = "Run formatting, clippy, and tests"
-run = [
-  "cargo fmt --check",
-  "cargo clippy --all-targets -- -D warnings",
-  "cargo test"
-]
+run = ["cargo fmt --check", "cargo clippy --all-targets -- -D warnings", "cargo test"]
 
 [tasks.dev]
 description = "Run the app with backtraces enabled"
