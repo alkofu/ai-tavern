@@ -1,15 +1,30 @@
 [tools]
-actionlint = "1.7.12"
-cargo-deny = "0.22.3"
-"cargo:cargo-machete" = "0.10.1"
-gitleaks = "8.30.1"
-# Pre-commit hooks for the projects
+# Check GitHub Actions workflows for syntax, expression, and schema errors
+actionlint = "latest"
+
+# Audit Cargo dependencies for advisories, licenses, bans, and sources
+cargo-deny = "latest"
+
+# Detect and remove unused Rust dependencies in Cargo.toml (--fix)
+"cargo:cargo-machete" = "latest"
+
+# Detect secrets in the codebase (e.g., passwords, API keys, etc.)
+gitleaks = "latest"
+
+# Manage Git hooks for the project (e.g., pre-commit, pre-push)
 lefthook = "latest"
-# Pin the toolchain and ensure clippy/rustfmt/rust-src are installed
+
+# Track the stable Rust toolchain and install rust-src, clippy, and rustfmt
 rust = { version = "stable", components = ["rust-src", "clippy", "rustfmt"] }
+
+# Lint shell scripts for common bugs and portability issues
 shellcheck = "latest"
+
+# Format shell scripts
 shfmt = "latest"
-zizmor = "v1.33.1"
+
+# Audit and fix security issues in GitHub Actions and other CI/CD configs
+zizmor = "latest"
 
 # Optional: Project-specific Rust CLI tools (installed via cargo/ubi/github)
 # "cargo:cargo-nextest" = "latest"
