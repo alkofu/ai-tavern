@@ -31,9 +31,9 @@ multiple-versions = "warn"
 wildcards = "deny"
 highlight = "all"
 skip = [
-    { crate = "syn" },
-    { crate = "windows-link" },
-    { crate = "windows-sys" },
+  { crate = "syn" },
+  { crate = "windows-link" },
+  { crate = "windows-sys" },
 ]
 skip-tree = []
 

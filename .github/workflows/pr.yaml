@@ -25,6 +25,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Install Rust toolchain
@@ -36,7 +37,7 @@ jobs:
       - name: Lint code
         run: cargo +stable clippy --locked --all-targets --all-features -- -D warnings
 
-      - name: Build code
+      - name: Run tests
         run: cargo +stable test --locked
 
       - name: Install mise
@@ -48,7 +49,7 @@ jobs:
           echo "${HOME}/.local/bin" >> "${GITHUB_PATH}"
 
       - name: Install locked dependency tools
-        run: mise install --locked rust cargo-deny cargo:cargo-machete gitleaks actionlint zizmor shellcheck shfmt
+        run: mise install --locked rust cargo-deny cargo:cargo-machete gitleaks actionlint zizmor shellcheck shfmt tombi
 
       - name: Run cargo-deny
         run: mise exec -- cargo deny check
@@ -56,27 +57,81 @@ jobs:
       - name: Check unused dependencies
         run: mise exec -- cargo machete
 
+      - name: Collect changed files
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          list_files() {
+            if [[ "$EVENT_NAME" == "pull_request" ]]; then
+              git diff --name-only -z --diff-filter=ACMR \
+                "${BASE_SHA}...${HEAD_SHA}" -- "$@"
+            else
+              git ls-files -z -- "$@"
+            fi
+          }
+
+          list_files '*.sh' > "$RUNNER_TEMP/changed-sh.z"
+          list_files '*.toml' > "$RUNNER_TEMP/changed-toml.z"
+          list_files '.github/workflows/*.yml' '.github/workflows/*.yaml' \
+            > "$RUNNER_TEMP/changed-workflows.z"
+
       - name: Scan for secrets
-        run: mise exec -- gitleaks git --redact --no-banner
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            mise exec -- gitleaks git --redact --no-banner \
+              --log-opts="${BASE_SHA}...${HEAD_SHA}"
+          else
+            mise exec -- gitleaks git --redact --no-banner
+          fi
 
-      - name: Lint GitHub workflows
-        run: mise exec -- actionlint
+      - name: Check and lint GitHub workflows
+        shell: bash
+        run: |
+          set -euo pipefail
+          workflows=()
+          while IFS= read -r -d '' file; do
+            workflows+=("$file")
+          done < "$RUNNER_TEMP/changed-workflows.z"
 
-      - name: Audit GitHub workflows
-        run: mise exec -- zizmor --no-progress .github/workflows
+          if ((${#workflows[@]} > 0)); then
+            mise exec -- actionlint "${workflows[@]}"
+            mise exec -- zizmor --no-progress "${workflows[@]}"
+          fi
 
-      - name: Check shell script formatting
-        run: mise exec -- shfmt -d -i 2 -ci -s .
-
-      - name: Lint shell scripts
+      - name: Check and lint shell scripts
         shell: bash
         run: |
           set -euo pipefail
           scripts=()
           while IFS= read -r -d '' file; do
             scripts+=("$file")
-          done < <(git ls-files -z '*.sh')
+          done < "$RUNNER_TEMP/changed-sh.z"
 
           if ((${#scripts[@]} > 0)); then
+            mise exec -- shfmt -d -i 2 -ci -s "${scripts[@]}"
             mise exec -- shellcheck "${scripts[@]}"
+          fi
+
+      - name: Check and lint TOML files
+        shell: bash
+        run: |
+          set -euo pipefail
+          toml_files=()
+          while IFS= read -r -d '' file; do
+            toml_files+=("$file")
+          done < "$RUNNER_TEMP/changed-toml.z"
+
+          if ((${#toml_files[@]} > 0)); then
+            mise exec -- tombi format --check "${toml_files[@]}"
+            mise exec -- tombi lint "${toml_files[@]}"
           fi
