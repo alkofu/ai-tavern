@@ -52,7 +52,7 @@ jobs:
           echo "${HOME}/.local/bin" >> "${GITHUB_PATH}"
 
       - name: Install locked dependency tools
-        run: mise install --locked rust cargo-deny cargo:cargo-machete gitleaks actionlint zizmor shellcheck shfmt tombi
+        run: mise install --locked rust cargo-deny cargo:cargo-machete gitleaks actionlint zizmor shellcheck shfmt tombi node pnpm
 
       - name: Run cargo-deny
         working-directory: apps/agent
@@ -61,6 +61,22 @@ jobs:
       - name: Check unused dependencies
         working-directory: apps/agent
         run: mise exec -- cargo machete
+
+      - name: Install web dependencies
+        working-directory: apps/web
+        run: mise exec -- pnpm install --frozen-lockfile
+
+      - name: Check web formatting, lint, and types
+        working-directory: apps/web
+        run: mise exec -- pnpm exec vp check
+
+      - name: Run web tests
+        working-directory: apps/web
+        run: mise exec -- pnpm exec vp test run
+
+      - name: Build web app
+        working-directory: apps/web
+        run: mise exec -- pnpm exec vp build
 
       - name: Collect changed files
         shell: bash

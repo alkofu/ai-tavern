@@ -47,12 +47,21 @@ RUST_LOG = "debug"
 _.path = ["./apps/agent/target/debug"]
 
 [tasks.check]
+description = "Run formatting, lints, typechecks, and tests across agent and web"
+depends = ["check:agent", "check:web"]
+
+[tasks."check:agent"]
 description = "Run agent formatting, clippy, and tests"
 run = [
   "cargo fmt --manifest-path apps/agent/Cargo.toml --all -- --check",
   "cargo clippy --manifest-path apps/agent/Cargo.toml --all-targets -- -D warnings",
   "cargo test --manifest-path apps/agent/Cargo.toml",
 ]
+
+[tasks."check:web"]
+description = "Run web formatting, lint, typecheck, and tests"
+dir = "apps/web"
+run = ["pnpm exec vp check", "pnpm exec vp test run"]
 
 [tasks.dev]
 description = "Run the agent (HTTP server + CLI) with backtraces enabled"
@@ -61,3 +70,18 @@ run = "cargo run --manifest-path apps/agent/Cargo.toml"
 [tasks."dev:server"]
 description = "Run the agent HTTP server only (without CLI)"
 run = "cargo run --manifest-path apps/agent/Cargo.toml -- --serve-only"
+
+[tasks."dev:web"]
+description = "Run the web frontend dev server"
+dir = "apps/web"
+run = "pnpm exec vp dev --port 5173"
+
+[tasks."build:web"]
+description = "Build the web frontend production bundle"
+dir = "apps/web"
+run = "pnpm exec vp build"
+
+[tasks."test:web"]
+description = "Run web frontend unit tests"
+dir = "apps/web"
+run = "pnpm exec vp test run"
